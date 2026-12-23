@@ -41,6 +41,13 @@ def fit_predict(xtr, ytr, xte, alpha=100.0):
     return m.fit(xtr, ytr).predict(xte)
 
 
+def shift_groups(x):
+    """Masks for training on one kind of registry patient and scoring the other."""
+    n_ecog = pd.read_csv(D / "train/ECOG.csv").groupby("USUBJID").size().reindex(x.index).fillna(0).values
+    return {"many vs few ECOG records": n_ecog >= 4, "prior systemic therapy vs none": x.MED_ANY.values == 1,
+            "age <60 vs 60+": x.AGEGROUP.values <= 2}
+
+
 if __name__ == "__main__":
     x, t = features("train")
     time, event = t.PROGRESSDAY.values, t.PROGRESS.values
@@ -54,11 +61,8 @@ if __name__ == "__main__":
             oof[te] += p.argsort().argsort() / len(te) / 5
     print(f"features {x.shape[1]}  5x5 CV C = {np.mean(fold):.4f}  fold sd = {np.std(fold):.4f}")
 
-    # Train on one kind of patient, score the other: a proxy for shift, not a trial score.
-    n_ecog = pd.read_csv(D / "train/ECOG.csv").groupby("USUBJID").size().reindex(x.index).fillna(0).values
-    groups = {"many vs few ECOG records": n_ecog >= 4, "prior systemic therapy vs none": x.MED_ANY.values == 1,
-              "age <60 vs 60+": x.AGEGROUP.values <= 2}
-    for name, g in groups.items():
+    # A proxy for shift, not a trial score.
+    for name, g in shift_groups(x).items():
         a, b = (cindex(time[o], event[o], fit_predict(x[~o], y[~o], x[o])) for o in (g, ~g))
         print(f"{name:32s} n={g.sum()}/{(~g).sum()}  score first {a:.3f}  score second {b:.3f}")
 

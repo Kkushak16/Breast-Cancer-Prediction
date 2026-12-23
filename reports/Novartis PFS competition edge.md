@@ -1,0 +1,79 @@
+# Novartis PFS competition: what is left to gain
+
+23 December 2026. Sources: official pages, forum, public notebooks, the training data, and three literature passes in `research_notes/`.
+
+## Summary
+
+- **Our starting point is competitive on the registry half.** A 30-feature Cox model scores 0.642 in cross-validation. Averaging its ranks with TabPFN v2 gives 0.648, and the average wins 13 of 15 folds.
+- **The trial half is the open problem.** Nobody has labels for it. Several teams raised registry CV and saw the public score stay flat or fall.
+- **The best remaining ideas are cheap and conservative:** published risk factors as a prior, a separate model per study, cross-population tests, and one sound early submission.
+- **No open patient-level dataset is clearly usable.** Published results are.
+
+## Corrections to the original brief
+
+| Brief | What we found |
+|---|---|
+| Top public score about 0.70 to 0.71 | Top is 0.77 on 23 December, followed by a large group at 0.72. We do not know what the leader does. |
+| Best public CV 0.6251 to 0.6271 | Several public notebooks report 0.640 to 0.645. Folds differ, so these are not exact comparisons. |
+| Interpret metastasis sites and medication segments clinically | The host asked participants not to recover the meaning of masked columns. |
+| Strongest single feature is therapy timing, C 0.603 | Confirmed at 0.60 to 0.61, but only among the 608 patients with a recorded prior drug start date. Over everyone it is about 0.57. |
+| ECOG worsens in 8.5% of patients | 7.7% of all patients, or 8.5% of those with an ECOG record. Progression 68% against 52%. |
+| Row counts, events, median PFS, missingness | Confirmed. |
+
+`Datasets/data.csv` and the Wisconsin Diagnostic folder predict benign or malignant tumours. They have no survival outcome and are not useful here.
+
+## Measured results
+
+Harrell C on registry patients. Same folds for all three models, 5 folds x 3 splits.
+
+| Model | Mean C | Folds won against Cox |
+|---|---|---|
+| Ridge Cox, 30 features | 0.6420 | |
+| TabPFN v2, same features, martingale residual target | 0.6462 | 10 of 15 |
+| Rank average of both | **0.6481** | 13 of 15 |
+
+The gain of the average is 0.006. The 15 folds reuse the same 1,146 patients, so they are not 15 independent tests.
+
+Cross-population test: train on one kind of registry patient, score the other. This is a proxy for shift, not a trial score.
+
+| Train on, then score | Cox | TabPFN | Average |
+|---|---|---|---|
+| few ECOG records, then many | 0.636 | 0.640 | 0.645 |
+| many ECOG records, then few | 0.609 | 0.623 | 0.620 |
+| no prior systemic therapy, then prior | 0.604 | 0.627 | 0.624 |
+| prior systemic therapy, then none | 0.595 | 0.601 | 0.602 |
+| age 60 and over, then under 60 | 0.580 | 0.603 | 0.595 |
+| under 60, then 60 and over | 0.593 | 0.600 | 0.600 |
+
+Both TabPFN and the average beat the Cox in all six directions. The mean gain of the average is 0.012. The six tests overlap, because they reuse the same patients.
+
+**Leaderboard noise.** Resampling our own predictions at public size gives a standard deviation of 0.022. At private size it is 0.017. Registry patients stood in for trial patients.
+
+## What more we can do, in order
+
+1. **Submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. It still needs an offline Kaggle notebook. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
+2. **Measure the two halves separately.** Submit with one study's predictions set to a constant. That half then scores exactly 0.5, and the other half can be read from the total, to about 0.01 either way because of rounding. Public teams do this openly. It costs one submission per reading.
+3. **Pull the Cox toward published effects instead of zero.** Use only openly named columns: ECOG, grade, age, stage at diagnosis, dates and therapy partner. One forum test reports a gain when training patients were few and unlike the scored ones, but it also set signs on masked columns. Ours must not.
+4. **Shrink age for the trial model.** Older age was protective in the RIBANNA registry but had no effect in the pooled MONARCH trials.
+5. **Build a separate, smaller trial model.** No visit counts, missing flags, QRS, PR or columns that are constant in training.
+6. **Add one or two different models, then stop.** Candidates: XGBoost started from the Cox score, and TabICL (BSD licence). Public results show larger ensembles add little.
+7. **Test missing tables.** Hide one table at a time and check that the ranking holds.
+8. **Ask the host two questions.** May specific masked codes be combined into one feature? May ODbL or GENIE BPC data be used?
+
+## What to skip
+
+- **CORAL, adversarial training, heavy reweighting.** We found no evidence of a survival benefit at about 1,000 patients.
+- **MSK-CHORD, SEER, Project Data Sphere.** Licence or access terms do not fit.
+- **TabPFN 2.5 and later.** Weights are non-commercial.
+- **Chasing hundredths on the public leaderboard.**
+
+## Limits
+
+- Nothing here measures performance on trial patients.
+- We chose the 30 features after reading public notebooks that used the same training data, so CV may be slightly optimistic.
+- TabPFN ran with one setting on CPU. We did not tune it.
+- Published effect sizes come from other cohorts. See the notes for which were read in full and which only as abstracts.
+
+## Sources
+
+[Official pages](../docs/official_pages.md) · Host answers on [masked columns](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771591), [test data use](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771221) and [external data](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769844) · Forum on [domain shift](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/770784) and [trial validation](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/771403) · Notebooks: [What survives distribution shift](https://www.kaggle.com/code/areebbb/novartis-what-survives-distribution-shift-0-72), [Five questions](https://www.kaggle.com/code/lucifer19/novartis-five-questions-vs-337-features), [Her history matters](https://www.kaggle.com/code/sadamtorres/her-history-matters-what-worked-what-didn-t)
