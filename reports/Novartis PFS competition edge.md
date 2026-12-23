@@ -79,6 +79,8 @@ We tested its rule-safe ideas with our own code (`src/rich_check.py`): more deta
 
 We chose the second submission on seeds 0 to 2 and checked it on seeds 3 and 4, where the gain fell from 0.0029 to 0.0017. It wins 20 of 25 splits but only 3 of 6 shift directions. The gain is below our 0.005 threshold, so treat it as small and likely, not proven. **It scored 0.70 public, the same as the first submission.** The leaderboard rounds to two decimals, so we cannot see a change of this size.
 
+TabPFN itself gets worse with the 76 features: 0.6393 against 0.6443 on 10 splits, and 0.6052 against 0.6158 under shift. It stays on the 30 clinical features.
+
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
