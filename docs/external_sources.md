@@ -12,3 +12,7 @@
 
 `posthog` is TabPFN's telemetry client. The notebook turns telemetry off and runs without internet.
 No external patient data is used.
+
+## Ideas from public notebooks
+
+No code was copied. The second submission uses ideas from [Novartis: Frontier Program](https://www.kaggle.com/code/matterhorn3838/novartis-frontier-program), which itself builds on other public notebooks: treatment-timing features, and a ranker trained on patient pairs with a second-degree kernel.

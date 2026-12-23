@@ -1,6 +1,6 @@
 """Run the notebook's code locally on a fake 920-patient test set and compare it with src/.
 
-Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python kaggle/check_notebook.py
+Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,pyarrow" python kaggle/check_notebook.py
 """
 import json, os, shutil, sys, tempfile
 from pathlib import Path
@@ -11,6 +11,8 @@ import pandas as pd
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import baseline_cox as base
+import prior_cox
+import rich_check as rc
 import tabpfn_check as ref
 
 tmp = Path(tempfile.mkdtemp())
@@ -36,14 +38,17 @@ os.chdir(tmp)
 for c in cells[1:]:  # cell 0 installs wheels, which only exist on Kaggle
     exec("".join(c["source"]), g)
 
-base.D = tmp / "d"
-bx, bt = base.features("train")
-bz, _ = base.features("test")
-pd.testing.assert_frame_equal(g["x"], bx, check_dtype=False)
-pd.testing.assert_frame_equal(g["z"], bz, check_dtype=False)
-y = np.array(list(zip(g["event"] == 1, g["time"])), dtype=[("e", bool), ("t", float)])
-sk = base.fit_predict(bx, y, bz)
-assert np.corrcoef(sk, g["pred"].cox)[0, 1] > 1 - 1e-6, np.corrcoef(sk, g["pred"].cox)
+base.D = rc.D = tmp / "d"
+bx, bt = rc.rich("train")
+bz, _ = rc.rich("test")
+pd.testing.assert_frame_equal(g["x"], bx)
+pd.testing.assert_frame_equal(g["z"], bz)
+sx, sz = (base.features(s)[0] for s in ("train", "test"))
+assert g["short"] == [*sx, "DE_NOVO"]
+v, w = sx.assign(DE_NOVO=bx.DE_NOVO), sz.assign(DE_NOVO=bz.DE_NOVO)
+T, E = g["time"], g["event"]
+for name, p in {"cox": prior_cox.predict(v, T, E, w), "pair": rc.pairwise(bx, T, E, bz, .015, .3)}.items():
+    assert np.corrcoef(p, g["pred"][name])[0, 1] > 1 - 1e-6, name
 sub = pd.read_csv("submission.csv")
 assert list(sub.columns) == ["USUBJID", "prediction"] and len(sub) == 920
 back = {v: k for k, v in new.items()}

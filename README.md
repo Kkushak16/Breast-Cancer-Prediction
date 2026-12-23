@@ -11,6 +11,9 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/metric.py](src/metric.py) | Domain-stratified C-index, checked against `lifelines` |
 | [src/baseline_cox.py](src/baseline_cox.py) | 30-feature ridge Cox, shift proxies, leaderboard noise |
 | [src/tabpfn_check.py](src/tabpfn_check.py) | TabPFN v2 against the Cox on identical folds |
+| [src/prior_cox.py](src/prior_cox.py) | Ridge Cox that starts from published effects |
+| [src/blend_check.py](src/blend_check.py) | First blend comparison on identical folds |
+| [src/rich_check.py](src/rich_check.py) | Treatment-timing features and pair rankers |
 | [kaggle/](kaggle/) | Offline submission notebook, its builder and a local check |
 | [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
 | `research_notes/` | Sourced notes: prognostic factors, external data, methods |
@@ -32,11 +35,11 @@ uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python 
 
 ## Submission notebook
 
-Edit `kaggle/build_notebook.py`, not the `.ipynb`.
+Edit `src/` or `kaggle/build_notebook.py`, not the `.ipynb`. The builder copies the model code from `src/`.
 
 ```bash
 python kaggle/build_notebook.py
-uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python kaggle/check_notebook.py
+uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,pyarrow" python kaggle/check_notebook.py
 kaggle kernels push -p kaggle   # private run, does not submit
 ```
 

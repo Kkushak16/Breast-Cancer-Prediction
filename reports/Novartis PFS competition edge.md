@@ -61,6 +61,24 @@ Both TabPFN and the average beat the Cox in all six directions. The mean gain of
 
 All gains here are below our 0.005 threshold, so they count as ties. Outside the average, the prior helped the plain Cox under shift (+0.005, 4 of 6) and with 200 training patients (+0.005, 25 of 25).
 
+**What the public Frontier Program notebook does, and what we took from it.** Read on 23 December: [matterhorn3838/novartis-frontier-program](https://www.kaggle.com/code/matterhorn3838/novartis-frontier-program), version 16.
+
+- The title features add little. In its own log, the MedGemma branch scores 0.623 and the two neural networks 0.616 and 0.623. Together they get about 15% of the final weight.
+- Most of the weight goes to Cox models, boosted trees and "progressed by day N" classifiers, blended with different weights per study. Its strongest part with a printed score is a set of pair rankers at 0.654.
+- That 0.654 averages 12 repeats and scores all patients at once. Measured in a similar way with 3 repeats, our first submission scores 0.650 and the second 0.653.
+- Some of its features give masked columns a medical meaning, for example one metastasis code as "liver". The host asked participants not to do that, so we did not copy those features.
+
+We tested its rule-safe ideas with our own code (`src/rich_check.py`): more detail on treatment timing, average vital signs and quality of life, pair rankers, and day-N classifiers.
+
+| Model | CV, 25 splits | Seeds 3 and 4 only, 10 splits | Shift, 6 directions |
+|---|---|---|---|
+| Cox + TabPFN (first submission) | 0.6493 | 0.6507 | 0.6143 |
+| Pair ranker alone, 76 features | 0.6435 | 0.6433 | 0.6037 |
+| Day-N classifiers alone | 0.6313 | 0.6350 | 0.5918 |
+| Prior Cox + TabPFN + pair ranker (second submission) | **0.6517** | **0.6524** | **0.6183** |
+
+We chose the second submission on seeds 0 to 2 and checked it on seeds 3 and 4, where the gain fell from 0.0029 to 0.0017. It wins 20 of 25 splits but only 3 of 6 shift directions. The gain is below our 0.005 threshold, so treat it as small and likely, not proven. **It scored 0.70 public, the same as the first submission.** The leaderboard rounds to two decimals, so we cannot see a change of this size.
+
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
