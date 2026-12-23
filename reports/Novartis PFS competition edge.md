@@ -5,7 +5,7 @@
 ## Summary
 
 - **Our starting point is competitive on the registry half.** A 30-feature Cox model scores 0.642 in cross-validation. Averaging its ranks with TabPFN v2 gives 0.648, and the average wins 13 of 15 folds.
-- **The trial half is the open problem.** Nobody has labels for it. Several teams raised registry CV and saw the public score stay flat or fall.
+- **The registry half is the weaker one.** A diagnostic submission puts version 2 at about 0.64 on registry patients and 0.76 on trial patients. The trial half still has no labels, so we cannot validate changes to it.
 - **The best remaining ideas are cheap and conservative:** published risk factors as a prior, a separate model per study, cross-population tests, and one sound early submission.
 - **No open patient-level dataset is clearly usable.** Published results are.
 
@@ -79,12 +79,21 @@ We tested its rule-safe ideas with our own code (`src/rich_check.py`): more deta
 
 We chose the second submission on seeds 0 to 2 and checked it on seeds 3 and 4, where the gain fell from 0.0029 to 0.0017. It wins 20 of 25 splits but only 3 of 6 shift directions. The gain is below our 0.005 threshold, so treat it as small and likely, not proven. **It scored 0.70 public, the same as the first submission.** The leaderboard rounds to two decimals, so we cannot see a change of this size.
 
+**Diagnostic submission, 23 December.** We sent version 2 with every trial patient tied, so the trial half scores exactly 0.5. The public score was **0.57**.
+
+| Half | Public C-index of version 2 | Range from rounding alone |
+|---|---|---|
+| Registry | 0.64 | 0.63 to 0.65 |
+| Trial | 0.76 | 0.74 to 0.78 |
+
+The registry reading agrees with cross-validation (0.652). Each half is also a small sample: we estimate a standard deviation of about 0.03 per half, so the trial value could be partly luck. The working conclusion is that the registry half is the weaker one, and cross-validation can measure it. Do not select this submission (`60344500`) as final.
+
 TabPFN itself gets worse with the 76 features: 0.6393 against 0.6443 on 10 splits, and 0.6052 against 0.6158 under shift. It stays on the 30 clinical features.
 
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
-2. **Measure the two halves separately.** Submit with one study's predictions set to a constant. That half then scores exactly 0.5, and the other half can be read from the total, to about 0.01 either way because of rounding. Public teams do this openly. It costs one submission per reading.
+2. **Measure the two halves separately.** Done on 23 December: registry about 0.64, trial about 0.76. See the diagnostic submission above.
 3. **Pull the Cox toward published effects instead of zero.** Use only openly named columns: ECOG, grade, age, stage at diagnosis, dates and therapy partner. One forum test reports a gain when training patients were few and unlike the scored ones, but it also set signs on masked columns. Ours must not.
 4. **Shrink age for the trial model.** Older age was protective in the RIBANNA registry but had no effect in the pooled MONARCH trials.
 5. **Build a separate, smaller trial model.** No visit counts, missing flags, QRS, PR or columns that are constant in training.
