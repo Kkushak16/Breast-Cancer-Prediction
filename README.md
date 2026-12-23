@@ -1,0 +1,31 @@
+# Breast Cancer Progression Prediction
+
+Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](https://www.kaggle.com/competitions/novartis-breastcancer). The task is to rank patients with advanced breast cancer by how early their disease will progress, using their history and the first 99 days of treatment. The training data come from a registry. Half of the score comes from clinical-trial patients, for whom there are no training labels.
+
+**This repo contains no patient data.** The competition rules forbid redistribution. Read [RULES.md](RULES.md) first.
+
+| Path | What it is |
+|---|---|
+| [RULES.md](RULES.md) | Competition rules, host answers and our own discipline |
+| [reports/Novartis PFS competition edge.md](reports/Novartis%20PFS%20competition%20edge.md) | What we know, what is left to gain, next steps |
+| [src/metric.py](src/metric.py) | Domain-stratified C-index, checked against `lifelines` |
+| [src/baseline_cox.py](src/baseline_cox.py) | 30-feature ridge Cox, shift proxies, leaderboard noise |
+| [src/tabpfn_check.py](src/tabpfn_check.py) | TabPFN v2 against the Cox on identical folds |
+| `research_notes/` | Sourced notes: prognostic factors, external data, methods |
+
+## Run it
+
+Accept the competition rules on Kaggle, then:
+
+```bash
+kaggle competitions download novartis-breastcancer -p Datasets/novartis-breastcancer
+cd Datasets/novartis-breastcancer && unzip novartis-breastcancer.zip && cd ../..
+
+uv run --no-project --python 3.12 --with lifelines python src/metric.py
+uv run --no-project --python 3.12 --with scikit-survival python src/baseline_cox.py
+
+# TabPFN: fetch prior-labsai/tabpfn-v2-models/other/default with kagglehub first
+uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python src/tabpfn_check.py 0
+```
+
+Built with PriorLabs-TabPFN.

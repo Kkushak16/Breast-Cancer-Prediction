@@ -1,0 +1,7 @@
+# Competition data: rule B(5) forbids redistribution. Parent repo has public remotes.
+Datasets/
+submission*.csv
+*.parquet
+oof/
+graphify-out/
+__pycache__/
