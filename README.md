@@ -11,6 +11,8 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/metric.py](src/metric.py) | Domain-stratified C-index, checked against `lifelines` |
 | [src/baseline_cox.py](src/baseline_cox.py) | 30-feature ridge Cox, shift proxies, leaderboard noise |
 | [src/tabpfn_check.py](src/tabpfn_check.py) | TabPFN v2 against the Cox on identical folds |
+| [kaggle/](kaggle/) | Offline submission notebook, its builder and a local check |
+| [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
 | `research_notes/` | Sourced notes: prognostic factors, external data, methods |
 
 ## Run it
@@ -26,6 +28,16 @@ uv run --no-project --python 3.12 --with scikit-survival python src/baseline_cox
 
 # TabPFN: fetch prior-labsai/tabpfn-v2-models/other/default with kagglehub first
 uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python src/tabpfn_check.py 0
+```
+
+## Submission notebook
+
+Edit `kaggle/build_notebook.py`, not the `.ipynb`.
+
+```bash
+python kaggle/build_notebook.py
+uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1" python kaggle/check_notebook.py
+kaggle kernels push -p kaggle   # private run, does not submit
 ```
 
 Built with PriorLabs-TabPFN.

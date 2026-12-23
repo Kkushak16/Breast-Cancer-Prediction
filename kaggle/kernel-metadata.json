@@ -1,0 +1,14 @@
+{
+  "id": "kushakdohare/novartis-cox-tabpfn-rank-average",
+  "title": "Novartis Cox TabPFN rank average",
+  "code_file": "rank_average.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": ["novartis-breastcancer"],
+  "dataset_sources": ["kushakdohare/novartis-tabpfn-wheels"],
+  "model_sources": ["prior-labsai/tabpfn-v2-models/other/default/1"],
+  "kernel_sources": []
+}
