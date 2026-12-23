@@ -22,6 +22,8 @@ Three models trained on the 1,146 registry patients, averaged by rank inside eac
 - **TabPFN v2** on 30 of those features. Its target is the martingale residual of a model without features, which is high for patients who progressed earlier than expected.
 - **Pair ranker** on 76 features with more detail on earlier treatment. It learns from pairs of patients whose order is known, and it can use products of two features.
 
+**Registry patients get two extra feature groups.** The pair ranker also sees visit counts and missing flags, and the Cox also sees counts of side effects, past illnesses and other medicines. These describe how a study records data, so trial patients never get them.
+
 There are no trial labels, so cross-validation says nothing direct about the trial half of the score.
 
 Masked columns are used as numbered codes only. Runs offline on CPU. Built with PriorLabs-TabPFN.
@@ -49,8 +51,9 @@ from tabpfn import TabPFNRegressor
 
 D = Path(find("sample_submission.csv")).parent
 WEIGHTS = find("tabpfn-v2-regressor.ckpt")"""),
-("markdown", "## Features\n\nVisit counts and missing flags are left out on purpose, because they describe how a study records data. Whether a patient had prior treatment is kept."),
-("code", source("baseline_cox.py", "features") + "\n\n" + source("rich_check.py", "rich")),
+("markdown", "## Features\n\n`features` and `rich` leave out visit counts and missing flags, because they describe how a study records data. `extras` holds them for registry patients only."),
+("code", source("baseline_cox.py", "features") + "\n\n" + source("rich_check.py", "rich")
+         + "\n\n" + source("registry_check.py", "DAYS", "extras")),
 ("markdown", "## Models"),
 ("code", source("prior_cox.py", "PRIOR", "ridge_cox", "predict")),
 ("code", source("rich_check.py", "scale", "pairwise")),
@@ -71,6 +74,13 @@ pred = pd.DataFrame({
     "cox": predict(x[short], time, event, z[short]),
     "pfn": tabpfn_predict(x[short[:-1]], time, event, z[short[:-1]]),
     "pair": pairwise(x, time, event, z, l2=.015, square=.3)}, index=z.index)
+
+# Registry patients only: refit two of the models with facts that do not carry over to the trial.
+visits, counts = extras("train", x, t)
+visits_test, counts_test = extras("test", z, u)
+reg = u.STUDYTYPE == 2
+pred.loc[reg, "cox"] = predict(x[short].join(counts), time, event, z[short].join(counts_test)[reg])
+pred.loc[reg, "pair"] = pairwise(x.join(visits), time, event, z.join(visits_test)[reg], l2=.015, square=.3)
 assert np.isfinite(pred.values).all()
 risk = pred.groupby(u.STUDYTYPE).rank(pct=True).mean(axis=1)
 

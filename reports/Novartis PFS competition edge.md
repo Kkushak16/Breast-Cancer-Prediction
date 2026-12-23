@@ -90,6 +90,25 @@ The registry reading agrees with cross-validation (0.652). Each half is also a s
 
 TabPFN itself gets worse with the 76 features: 0.6393 against 0.6443 on 10 splits, and 0.6052 against 0.6158 under shift. It stays on the 30 clinical features.
 
+**Registry-only model, 23 December.** Visit counts and safety counts are unsafe for trial patients, because the two studies record data differently. The hidden registry patients should be recorded like our training patients, so a model for them may use these facts. We compared changes with version 2 on seeds 0 to 2 (15 splits):
+
+| Change inside the average | Difference | Splits won |
+|---|---|---|
+| Visit counts and missing flags in the pair ranker, safety and history counts in the Cox | **+0.0022** | 13 to 14 of 15 |
+| Both groups in both models | +0.0017 | 10 |
+| Best of the blend weights tried, same models | +0.0004 | 9 |
+| TabPFN with both groups | +0.0008 | 9 |
+| TabPFN on deviance residuals | -0.0002 | 6 |
+| TabPFN as "progressed by day N" classifiers | -0.0015 | 4 |
+| Changes over time in weight, ECG, ECOG and quality of life | -0.0070 | 0 |
+| All masked safety, history and medicine codes | -0.0120 | 1 |
+
+We chose the first row and tested it once on five new seeds (3 to 7): **0.6544 against 0.6523, +0.0021, 19 of 25 splits.** New seeds reshuffle the same patients, so we also resampled patients. That gives a 95% range of -0.0012 to +0.0057, with a gain in 89% of samples. The gain is likely but not proven, and it is below our 0.005 threshold. If it holds, it adds about 0.001 to the competition score, which the leaderboard cannot show.
+
+Neither changed model is better alone (-0.0002 and -0.0003). The gain comes only from averaging models that see different facts. More than 30 variants were compared, and most made no difference, so this set of tables looks close to its limit for these methods.
+
+The notebook uses the new models for registry patients only. Trial predictions are the same as in version 2.
+
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").

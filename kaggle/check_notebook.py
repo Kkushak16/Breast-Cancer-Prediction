@@ -12,6 +12,7 @@ ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 import baseline_cox as base
 import prior_cox
+import registry_check as reg
 import rich_check as rc
 import tabpfn_check as ref
 
@@ -38,17 +39,23 @@ os.chdir(tmp)
 for c in cells[1:]:  # cell 0 installs wheels, which only exist on Kaggle
     exec("".join(c["source"]), g)
 
-base.D = rc.D = tmp / "d"
+base.D = rc.D = reg.D = tmp / "d"
 bx, bt = rc.rich("train")
-bz, _ = rc.rich("test")
+bz, bu = rc.rich("test")
 pd.testing.assert_frame_equal(g["x"], bx)
 pd.testing.assert_frame_equal(g["z"], bz)
 sx, sz = (base.features(s)[0] for s in ("train", "test"))
 assert g["short"] == [*sx, "DE_NOVO"]
 v, w = sx.assign(DE_NOVO=bx.DE_NOVO), sz.assign(DE_NOVO=bz.DE_NOVO)
 T, E = g["time"], g["event"]
-for name, p in {"cox": prior_cox.predict(v, T, E, w), "pair": rc.pairwise(bx, T, E, bz, .015, .3)}.items():
-    assert np.corrcoef(p, g["pred"][name])[0, 1] > 1 - 1e-6, name
+trial = (bu.STUDYTYPE == 1).values
+(tv, tc), (ev, ec) = reg.extras("train", bx, bt), reg.extras("test", bz, bu)
+same = lambda a, b: np.corrcoef(a, b)[0, 1] > 1 - 1e-6
+for name, plain, extra in (("cox", prior_cox.predict(v, T, E, w), prior_cox.predict(v.join(tc), T, E, w.join(ec))),
+                           ("pair", rc.pairwise(bx, T, E, bz, .015, .3), rc.pairwise(bx.join(tv), T, E, bz.join(ev), .015, .3))):
+    got = g["pred"][name].values
+    assert same(plain[trial], got[trial]), f"{name}: trial patients must keep the version 2 model"
+    assert same(extra[~trial], got[~trial]) and not same(plain[~trial], got[~trial]), f"{name}: registry model"
 sub = pd.read_csv("submission.csv")
 assert list(sub.columns) == ["USUBJID", "prediction"] and len(sub) == 920
 back = {v: k for k, v in new.items()}

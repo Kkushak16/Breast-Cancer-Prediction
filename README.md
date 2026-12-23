@@ -14,6 +14,8 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/prior_cox.py](src/prior_cox.py) | Ridge Cox that starts from published effects |
 | [src/blend_check.py](src/blend_check.py) | First blend comparison on identical folds |
 | [src/rich_check.py](src/rich_check.py) | Treatment-timing features and pair rankers |
+| [src/registry_check.py](src/registry_check.py) | Extra facts for registry patients only, chosen and confirmed on separate seeds |
+| [src/registry_tabpfn.py](src/registry_tabpfn.py) | Other training targets for TabPFN, none kept |
 | [kaggle/](kaggle/) | Offline submission notebook, its builder and a local check |
 | [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
 | `research_notes/` | Sourced notes: prognostic factors, external data, methods |
