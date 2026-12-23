@@ -49,9 +49,21 @@ Both TabPFN and the average beat the Cox in all six directions. The mean gain of
 
 **Leaderboard noise.** Resampling our own predictions at public size gives a standard deviation of 0.022. At private size it is 0.017. Registry patients stood in for trial patients.
 
+**First submission, 23 December.** The Cox and TabPFN average scored **0.70** public. On the leaderboard that day, 1,330 of 3,279 teams showed 0.71 or more and 843 showed 0.70.
+
+**Follow-up test: published-effect prior and XGBoost.** Same folds and shift directions as above.
+
+| Model | CV, 15 folds | Shift, 6 directions |
+|---|---|---|
+| Cox + TabPFN (submitted) | 0.6484 | 0.6143 |
+| Prior Cox + TabPFN | 0.6490 | 0.6167 |
+| Prior Cox + TabPFN + XGBoost | 0.6492 | 0.6170 |
+
+All gains here are below our 0.005 threshold, so they count as ties. Outside the average, the prior helped the plain Cox under shift (+0.005, 4 of 6) and with 200 training patients (+0.005, 25 of 25).
+
 ## What more we can do, in order
 
-1. **Submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. It still needs an offline Kaggle notebook. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
+1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
 2. **Measure the two halves separately.** Submit with one study's predictions set to a constant. That half then scores exactly 0.5, and the other half can be read from the total, to about 0.01 either way because of rounding. Public teams do this openly. It costs one submission per reading.
 3. **Pull the Cox toward published effects instead of zero.** Use only openly named columns: ECOG, grade, age, stage at diagnosis, dates and therapy partner. One forum test reports a gain when training patients were few and unlike the scored ones, but it also set signs on masked columns. Ours must not.
 4. **Shrink age for the trial model.** Older age was protective in the RIBANNA registry but had no effect in the pooled MONARCH trials.
