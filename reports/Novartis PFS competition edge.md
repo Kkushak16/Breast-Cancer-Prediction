@@ -107,7 +107,7 @@ We chose the first row and tested it once on five new seeds (3 to 7): **0.6544 a
 
 Neither changed model is better alone (-0.0002 and -0.0003). The gain comes only from averaging models that see different facts. More than 30 variants were compared, and most made no difference, so this set of tables looks close to its limit for these methods.
 
-The notebook uses the new models for registry patients only. Trial predictions are the same as in version 2.
+The notebook uses the new models for registry patients only. Trial predictions are the same as in version 2. **Version 3 scored 0.70 public on 24 December (`60409059`), the same as versions 1 and 2.** A change this small is invisible at two decimals, so this neither confirms nor rejects the gain.
 
 ## What more we can do, in order
 
