@@ -20,6 +20,10 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
 | `research_notes/` | Sourced notes: prognostic factors, external data, methods |
 
+## How the submission works
+
+![Patient tables become clinical facts for everyone and recording facts for registry patients only. Three models rank patients, the ranks are averaged inside each study, and checks run before submission.csv is written.](docs/pipeline.svg)
+
 ## Run it
 
 Accept the competition rules on Kaggle, then:

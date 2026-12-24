@@ -5,3 +5,4 @@ submission*.csv
 oof/
 graphify-out/
 __pycache__/
+.archify/
