@@ -121,14 +121,14 @@ Alone, TabICL is slightly weaker than TabPFN (0.6460 against 0.6480 on the new s
 
 **Version 5** is version 4 with age group and menopause status hidden from the trial models. Older age was protective in a registry study but had no effect in pooled trials (step 4 below). We have no trial labels, so only the leaderboard can test this, and one public score is too noisy to settle it.
 
-Both were submitted on 24 December (`60410134` and `60410225`). Scores: pending.
+Both were submitted on 24 December (`60410134` and `60410225`). **Version 4 scored 0.70 and version 5 scored 0.69.** Only the trial predictions differ between them, so hiding age did not help on the public trial patients. The rounded scores allow a true gap anywhere from almost zero to 0.02, so this is weak evidence. We keep age in the trial models. On the same day the top three teams were at 0.79, 0.78 and 0.76.
 
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").
 2. **Measure the two halves separately.** Done on 23 December: registry about 0.64, trial about 0.76. See the diagnostic submission above.
 3. **Pull the Cox toward published effects instead of zero.** Use only openly named columns: ECOG, grade, age, stage at diagnosis, dates and therapy partner. One forum test reports a gain when training patients were few and unlike the scored ones, but it also set signs on masked columns. Ours must not.
-4. **Shrink age for the trial model.** Older age was protective in the RIBANNA registry but had no effect in the pooled MONARCH trials.
+4. **Shrink age for the trial model.** Tried as version 5 on 24 December: 0.69 against 0.70, not kept. Older age was protective in the RIBANNA registry but had no effect in the pooled MONARCH trials.
 5. **Build a separate, smaller trial model.** No visit counts, missing flags, QRS, PR or columns that are constant in training.
 6. **Add one or two different models, then stop.** Candidates: XGBoost started from the Cox score, and TabICL (BSD licence). Public results show larger ensembles add little.
 7. **Test missing tables.** Hide one table at a time and check that the ranking holds.
