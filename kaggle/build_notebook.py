@@ -1,6 +1,7 @@
-"""Write kaggle/rank_average.ipynb. Run: python kaggle/build_notebook.py"""
+"""Write kaggle/rank_average.ipynb. Run: python kaggle/build_notebook.py [feature to hide from trial models ...]"""
 import ast
 import json
+import sys
 from pathlib import Path
 
 SRC = Path(__file__).parents[1] / "src"
@@ -14,12 +15,13 @@ def source(file, *names):
     return "\n\n".join(found[n] for n in names)
 
 
-CELLS = [("markdown", """# Day 99 progression risk: prior Cox + TabPFN v2 + pair ranker
+CELLS = [("markdown", """# Day 99 progression risk: prior Cox + TabPFN v2 + TabICL v2 + pair ranker
 
-Three models trained on the 1,146 registry patients, averaged by rank inside each `STUDYTYPE`.
+Four models trained on the 1,146 registry patients, averaged by rank inside each `STUDYTYPE`.
 
 - **Ridge Cox** on 31 clinical features. Four openly named effects start from published hazard ratios instead of zero.
 - **TabPFN v2** on 30 of those features. Its target is the martingale residual of a model without features, which is high for patients who progressed earlier than expected.
+- **TabICL v2** on the same 30 features and target. It is a second pretrained table model, so its mistakes differ a little.
 - **Pair ranker** on 76 features with more detail on earlier treatment. It learns from pairs of patients whose order is known, and it can use products of two features.
 
 **Registry patients get two extra feature groups.** The pair ranker also sees visit counts and missing flags, and the Cox also sees counts of side effects, past illnesses and other medicines. These describe how a study records data, so trial patients never get them.
@@ -38,7 +40,7 @@ def find(name):
     return hits[0]
 
 # --no-deps: everything else TabPFN needs is already in the Kaggle image.
-wheels = glob.glob(os.path.join(os.path.dirname(find("tabpfn-2.2.1-*.whl")), "*.whl"))
+wheels = [w for p in ("tabpfn-2.2.1-*.whl", "tabicl-2.2.1-*.whl") for w in glob.glob(os.path.join(os.path.dirname(find(p)), "*.whl"))]
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-index", "--no-deps", *wheels], check=True)"""),
 ("code", """from pathlib import Path
 import numpy as np
@@ -47,40 +49,50 @@ from scipy.optimize import minimize
 from scipy.special import expit
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler
+from tabicl import TabICLRegressor
 from tabpfn import TabPFNRegressor
 
 D = Path(find("sample_submission.csv")).parent
-WEIGHTS = find("tabpfn-v2-regressor.ckpt")"""),
+WEIGHTS = find("tabpfn-v2-regressor.ckpt")
+ICL_WEIGHTS = find("tabicl-regressor-v2-20260212.ckpt")"""),
 ("markdown", "## Features\n\n`features` and `rich` leave out visit counts and missing flags, because they describe how a study records data. `extras` holds them for registry patients only."),
 ("code", source("baseline_cox.py", "features") + "\n\n" + source("rich_check.py", "rich")
          + "\n\n" + source("registry_check.py", "DAYS", "extras")),
 ("markdown", "## Models"),
 ("code", source("prior_cox.py", "PRIOR", "ridge_cox", "predict")),
 ("code", source("rich_check.py", "scale", "pairwise")),
-("code", """def tabpfn_predict(xtr, time, event, xte):
+("code", """def residual(event, time):
     days = np.unique(time)
     hazard = np.cumsum([((time == d) & (event == 1)).sum() / (time >= d).sum() for d in days])
-    residual = event - hazard[np.searchsorted(days, time)]
+    return event - hazard[np.searchsorted(days, time)]
+
+def tabpfn_predict(xtr, time, event, xte):
     m = TabPFNRegressor(model_path=WEIGHTS, n_estimators=4, device="cpu", random_state=0,
                         ignore_pretraining_limits=True)  # the CPU guard starts at 1,000 rows
-    return m.fit(xtr.values, residual).predict(xte.values)"""),
+    return m.fit(xtr.values, residual(event, time)).predict(xte.values)
+
+""" + source("tabicl_check.py", "tabicl_predict")),
 ("markdown", "## Predict and write the file\n\nA model failure stops the notebook. A silent fallback would produce a score for a different model."),
 ("code", """x, t = rich("train")
 z, u = rich("test")
 time, event = t.PROGRESSDAY.values.astype(float), t.PROGRESS.values.astype(int)
 short = list(x.loc[:, :"DE_NOVO"])  # the 30 clinical features, then DE_NOVO
-
-pred = pd.DataFrame({
-    "cox": predict(x[short], time, event, z[short]),
-    "pfn": tabpfn_predict(x[short[:-1]], time, event, z[short[:-1]]),
-    "pair": pairwise(x, time, event, z, l2=.015, square=.3)}, index=z.index)
-
-# Registry patients only: refit two of the models with facts that do not carry over to the trial.
 visits, counts = extras("train", x, t)
 visits_test, counts_test = extras("test", z, u)
-reg = u.STUDYTYPE == 2
-pred.loc[reg, "cox"] = predict(x[short].join(counts), time, event, z[short].join(counts_test)[reg])
-pred.loc[reg, "pair"] = pairwise(x.join(visits), time, event, z.join(visits_test)[reg], l2=.015, square=.3)
+TRIAL_DROP = __TRIAL_DROP__  # features that trial patients' models never see
+
+pred = pd.DataFrame(index=z.index, columns=["cox", "pfn", "icl", "pair"], dtype=float)
+for study in (1, 2):
+    rows = u.STUDYTYPE == study
+    a, b = (x.drop(columns=TRIAL_DROP), z[rows].drop(columns=TRIAL_DROP)) if study == 1 else (x, z[rows])
+    s = [c for c in short if c in a]
+    cox, pair = (a[s], b[s]), (a, b)
+    if study == 2:  # facts that do not carry over to the trial
+        cox, pair = (a[s].join(counts), b[s].join(counts_test)), (a.join(visits), b.join(visits_test))
+    pred.loc[rows, "cox"] = predict(cox[0], time, event, cox[1])
+    pred.loc[rows, "pfn"] = tabpfn_predict(a[s[:-1]], time, event, b[s[:-1]])
+    pred.loc[rows, "icl"] = tabicl_predict(a[s[:-1]], time, event, b[s[:-1]], ICL_WEIGHTS)
+    pred.loc[rows, "pair"] = pairwise(pair[0], time, event, pair[1], l2=.015, square=.3)
 assert np.isfinite(pred.values).all()
 risk = pred.groupby(u.STUDYTYPE).rank(pct=True).mean(axis=1)
 
@@ -90,6 +102,7 @@ assert sub.USUBJID.is_unique and set(sub.USUBJID) == set(u.index) and np.isfinit
 sub.to_csv("submission.csv", index=False)
 print(len(sub), "rows written;", u.STUDYTYPE.value_counts().to_dict())""")]
 
+CELLS = [(k, s.replace("__TRIAL_DROP__", repr(sys.argv[1:]))) for k, s in CELLS]
 nb = {"nbformat": 4, "nbformat_minor": 5,
       "metadata": {"kernelspec": {"name": "python3", "display_name": "Python 3", "language": "python"},
                    "language_info": {"name": "python"}},

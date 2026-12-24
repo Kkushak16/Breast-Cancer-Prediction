@@ -1,6 +1,6 @@
 """Run the notebook's code locally on a fake 920-patient test set and compare it with src/.
 
-Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,pyarrow" python kaggle/check_notebook.py
+Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,tabicl==2.2.1,pyarrow" python kaggle/check_notebook.py
 """
 import json, os, shutil, sys, tempfile
 from pathlib import Path
@@ -14,6 +14,7 @@ import baseline_cox as base
 import prior_cox
 import registry_check as reg
 import rich_check as rc
+import tabicl_check as icl
 import tabpfn_check as ref
 
 tmp = Path(tempfile.mkdtemp())
@@ -33,7 +34,8 @@ for f in (tmp / "d/train").glob("*.csv"):
 fake[["USUBJID"]].assign(prediction=0.0).sample(frac=1, random_state=1).to_csv(tmp / "d/sample_submission.csv", index=False)
 
 cells = [c for c in json.loads((ROOT / "kaggle/rank_average.ipynb").read_text(encoding="utf-8"))["cells"] if c["cell_type"] == "code"]
-paths = {"sample_submission.csv": str(tmp / "d/sample_submission.csv"), "tabpfn-v2-regressor.ckpt": str(ref.W)}
+paths = {"sample_submission.csv": str(tmp / "d/sample_submission.csv"), "tabpfn-v2-regressor.ckpt": str(ref.W),
+         icl.CKPT: icl.hf_hub_download("jingang/TabICL", icl.CKPT, revision="4dcd344ece2c00be9e831fdd35bed57b5ad83e19")}
 g = {"find": paths.__getitem__}
 os.chdir(tmp)
 for c in cells[1:]:  # cell 0 installs wheels, which only exist on Kaggle
@@ -51,10 +53,12 @@ T, E = g["time"], g["event"]
 trial = (bu.STUDYTYPE == 1).values
 (tv, tc), (ev, ec) = reg.extras("train", bx, bt), reg.extras("test", bz, bu)
 same = lambda a, b: np.corrcoef(a, b)[0, 1] > 1 - 1e-6
-for name, plain, extra in (("cox", prior_cox.predict(v, T, E, w), prior_cox.predict(v.join(tc), T, E, w.join(ec))),
-                           ("pair", rc.pairwise(bx, T, E, bz, .015, .3), rc.pairwise(bx.join(tv), T, E, bz.join(ev), .015, .3))):
+drop = g["TRIAL_DROP"]
+cut = lambda q: q.drop(columns=drop)
+for name, plain, extra in (("cox", prior_cox.predict(cut(v), T, E, cut(w)), prior_cox.predict(v.join(tc), T, E, w.join(ec))),
+                           ("pair", rc.pairwise(cut(bx), T, E, cut(bz), .015, .3), rc.pairwise(bx.join(tv), T, E, bz.join(ev), .015, .3))):
     got = g["pred"][name].values
-    assert same(plain[trial], got[trial]), f"{name}: trial patients must keep the version 2 model"
+    assert same(plain[trial], got[trial]), f"{name}: trial model"
     assert same(extra[~trial], got[~trial]) and not same(plain[~trial], got[~trial]), f"{name}: registry model"
 sub = pd.read_csv("submission.csv")
 assert list(sub.columns) == ["USUBJID", "prediction"] and len(sub) == 920

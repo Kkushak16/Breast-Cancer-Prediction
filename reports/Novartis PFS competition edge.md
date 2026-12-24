@@ -109,6 +109,20 @@ Neither changed model is better alone (-0.0002 and -0.0003). The gain comes only
 
 The notebook uses the new models for registry patients only. Trial predictions are the same as in version 2. **Version 3 scored 0.70 public on 24 December (`60409059`), the same as versions 1 and 2.** A change this small is invisible at two decimals, so this neither confirms nor rejects the gain.
 
+**A fourth model: TabICL v2, 24 December.** A second pretrained table model with a BSD licence, trained on the same 30 facts and target as TabPFN.
+
+| Test | Version 3 | With TabICL | Difference | Won |
+|---|---|---|---|---|
+| Registry CV, seeds 3 and 4 (chosen here) | 0.6545 | 0.6563 | +0.0018 | 8 of 10 |
+| Registry CV, seeds 5 to 7 (new) | 0.6542 | 0.6553 | +0.0011 | 10 of 15 |
+| Shift, 6 directions (against version 2) | 0.6183 | 0.6197 | +0.0014 | 4 of 6 |
+
+Alone, TabICL is slightly weaker than TabPFN (0.6460 against 0.6480 on the new seeds). TabICL on 76 facts, or in place of TabPFN, did not help. The gain is again below our 0.005 threshold.
+
+**Version 5** is version 4 with age group and menopause status hidden from the trial models. Older age was protective in a registry study but had no effect in pooled trials (step 4 below). We have no trial labels, so only the leaderboard can test this, and one public score is too noisy to settle it.
+
+Both were submitted on 24 December (`60410134` and `60410225`). Scores: pending.
+
 ## What more we can do, in order
 
 1. **Done: submit the Cox and TabPFN average early.** It gives a real baseline, and an earlier submission wins ties. TabPFN v2 allows commercial use with attribution ("Built with PriorLabs-TabPFN").

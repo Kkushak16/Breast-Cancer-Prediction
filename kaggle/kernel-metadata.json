@@ -8,7 +8,7 @@
   "enable_gpu": false,
   "enable_internet": false,
   "competition_sources": ["novartis-breastcancer"],
-  "dataset_sources": ["kushakdohare/novartis-tabpfn-wheels"],
+  "dataset_sources": ["kushakdohare/novartis-tabpfn-wheels", "kushakdohare/novartis-tabicl"],
   "model_sources": ["prior-labsai/tabpfn-v2-models/other/default/1"],
   "kernel_sources": []
 }
