@@ -18,6 +18,7 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/registry_check.py](src/registry_check.py) | Extra facts for registry patients only, chosen and confirmed on separate seeds |
 | [src/registry_tabpfn.py](src/registry_tabpfn.py) | Other training targets for TabPFN, none kept |
 | [src/target_check.py](src/target_check.py) | "Progressed by day N?" models and average progression-free time as a target, none kept |
+| [src/tree_check.py](src/tree_check.py) | Boosted Cox and extra trees for registry patients, no gain |
 | [src/tabicl_check.py](src/tabicl_check.py) | TabICL v2 as a fourth model |
 | [kaggle/](kaggle/) | Offline submission notebook, its builder and a local check |
 | [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
