@@ -4,6 +4,8 @@
 
 **The 0.72 group mostly shares one public recipe, and nobody has explained the four scores above it.** The recipe, "V13", differs from our 0.70 model mainly in the registry half: about half of its vote comes from one wide panel of boosted trees, extra trees and Cox models, while ours comes from linear, kernel and pretrained table models. Its blend weights look tuned on the public leaderboard, and registry cross-validation (CV) scores them below equal weights. Copying it is therefore not a proven improvement. The best rule-safe additions are "progressed by day N?" classifiers on treatment history, and models trained on average progression-free time. A small tree panel for registry patients is worth building as a hedge. **My estimate is +0.002 to +0.005 on the competition score if the first two work, and possibly nothing.** That is too small for the leaderboard to show, and it does not explain or reach 0.76 to 0.79.
 
+> **Update, 26 December 2026.** We ran experiments 1 and 2 on seeds 8 to 10. Day-N classifiers added +0.0016 (registry models) and +0.0018 (trial-safe models). The progression-free time target changed the average by -0.0002 to +0.0004. Both miss the 0.002 limit set below, so both are dropped and version 4 stays. Seeds 11 to 15 are still unused.
+
 ## Ranked experiments: two for real gains, one hedge, three long shots
 
 C means the C-index: the share of comparable patient pairs put in the right order, where 0.5 is chance. The score averages the two studies, so **+0.004 C in one half adds only 0.002 to the score**. All sizes below are my estimates, not measurements.

@@ -19,3 +19,5 @@ No external patient data is used.
 ## Ideas from public notebooks
 
 No code was copied. The second submission uses ideas from [Novartis: Frontier Program](https://www.kaggle.com/code/matterhorn3838/novartis-frontier-program), which itself builds on other public notebooks: treatment-timing features, and a ranker trained on patient pairs with a second-degree kernel.
+
+`src/target_check.py` tests two more ideas, neither used in a submission: "progressed by day N?" classifiers (goodpjw2008's seven time points, as described in [samfawzi82's notebook](https://www.kaggle.com/code/samfawzi82/registry-to-trial-transferable-cox-blend)) and average progression-free time as a target ([leoprovorov](https://www.kaggle.com/code/leoprovorov/novartis-day-100-risk-set)).
