@@ -22,4 +22,6 @@ No code was copied. The second submission uses ideas from [Novartis: Frontier Pr
 
 `src/tree_check.py` tests a tree panel, an idea from [caoyupeng's V13](https://www.kaggle.com/code/caoyupeng/novartis-bc-v13-peak-072). It is not used in a submission.
 
+`src/history_check.py` tests stage-change and treatment-coverage facts, an idea from a public daily study by `ghazarosbarseghyan91`. It is not linked because it contains patient IDs. The facts are not used in a submission.
+
 `src/target_check.py` tests two more ideas, neither used in a submission: "progressed by day N?" classifiers (goodpjw2008's seven time points, as described in [samfawzi82's notebook](https://www.kaggle.com/code/samfawzi82/registry-to-trial-transferable-cox-blend)) and average progression-free time as a target ([leoprovorov](https://www.kaggle.com/code/leoprovorov/novartis-day-100-risk-set)).
