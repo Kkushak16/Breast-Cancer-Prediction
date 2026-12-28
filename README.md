@@ -29,11 +29,11 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 
 ## How the submission works
 
-The first diagram shows where each part runs, the second how version 4 makes a prediction. Version 5 also hides age and menopause status from the trial models: `python kaggle/build_notebook.py AGEGROUP MENOSTAT`. Version 6 adds day-N models at 20% of the vote and larger TabPFN and TabICL averages: `python kaggle/build_notebook.py --bundle`. The committed notebook is version 6.
+The first diagram shows where each part runs, the second how version 6 makes a prediction; version 4 is the same without the purple dashed part. Version 5 also hides age and menopause status from the trial models: `python kaggle/build_notebook.py AGEGROUP MENOSTAT`. Version 6 adds day-N models at 20% of the vote and larger TabPFN and TabICL averages: `python kaggle/build_notebook.py --bundle`. The committed notebook is version 6.
 
 ![On this computer, patient tables feed the model code, which is validated, copied into a notebook and checked for parity. The private notebook runs offline on Kaggle and is scored there. GitHub gets code and reports only.](docs/architecture.svg)
 
-![Patient tables become clinical facts for everyone and recording facts for registry patients only. Four models rank patients, the ranks are averaged inside each study, and checks run before submission.csv is written.](docs/pipeline.svg)
+![Patient tables become clinical facts for everyone and recording facts for registry patients only. Four models rank patients, version 6 adds day-N models with 20% of the vote, the ranks are averaged inside each study, and checks run before submission.csv is written.](docs/pipeline.svg)
 
 ## Run it
 
