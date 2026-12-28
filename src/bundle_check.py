@@ -6,7 +6,7 @@ PART is "weights", a fold seed (11 to 15), "shift", "check" or "report PARTS". F
 - bundle: version 4 + 20% day-N, with TabPFN averaged over 16 and TabICL over 32 passes instead of 4 and 8.
   Needs +0.002 on seeds 11 to 15 and no loss under shift. Day-N alone missed 0.002 on seeds 8 to 10, so this is its retest.
 Result: weighting changed the shift tests by -0.0005 (registry) and +0.0001 (trial-safe), won 3 of 6, and was dropped.
-The bundle gained +0.0010 and +0.0015 on seeds 11 to 15, below the limit. It was submitted as version 6 at the owner's request.
+The bundle gained +0.0010 and +0.0015 on seeds 11 to 15, below the limit, and +0.0018 under shift (won 5 of 6). It was submitted as version 6 at the owner's request.
 """
 import sys
 import time as clock
