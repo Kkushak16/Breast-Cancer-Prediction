@@ -17,7 +17,7 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/rich_check.py](src/rich_check.py) | Treatment-timing features and pair rankers |
 | [src/registry_check.py](src/registry_check.py) | Extra facts for registry patients only, chosen and confirmed on separate seeds |
 | [src/registry_tabpfn.py](src/registry_tabpfn.py) | Other training targets for TabPFN, none kept |
-| [src/target_check.py](src/target_check.py) | "Progressed by day N?" models and average progression-free time as a target, none kept |
+| [src/target_check.py](src/target_check.py) | "Progressed by day N?" models and average progression-free time as a target, none kept in version 4; version 6 uses the day-N models |
 | [src/tree_check.py](src/tree_check.py) | Boosted Cox and extra trees for registry patients, no gain |
 | [src/history_check.py](src/history_check.py) | Stage-change and treatment-coverage facts, no gain |
 | [src/student_check.py](src/student_check.py) | Survival-time model with Student-t errors, a tie |
