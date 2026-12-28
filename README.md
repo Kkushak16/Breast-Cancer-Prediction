@@ -21,6 +21,7 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 | [src/tree_check.py](src/tree_check.py) | Boosted Cox and extra trees for registry patients, no gain |
 | [src/history_check.py](src/history_check.py) | Stage-change and treatment-coverage facts, no gain |
 | [src/student_check.py](src/student_check.py) | Survival-time model with Student-t errors, a tie |
+| [src/bundle_check.py](src/bundle_check.py) | Similarity weighting (no gain) and the version 6 bundle (small gain, below our limit) |
 | [src/tabicl_check.py](src/tabicl_check.py) | TabICL v2 as a fourth model |
 | [kaggle/](kaggle/) | Offline submission notebook, its builder and a local check |
 | [docs/external_sources.md](docs/external_sources.md) | Outside models and packages, with licences |
@@ -28,7 +29,7 @@ Work on the Kaggle competition [Novartis: Breast Cancer Progression Prediction](
 
 ## How the submission works
 
-The first diagram shows where each part runs, the second how version 4 makes a prediction. Version 5 also hides age and menopause status from the trial models: `python kaggle/build_notebook.py AGEGROUP MENOSTAT`.
+The first diagram shows where each part runs, the second how version 4 makes a prediction. Version 5 also hides age and menopause status from the trial models: `python kaggle/build_notebook.py AGEGROUP MENOSTAT`. Version 6 adds day-N models at 20% of the vote and larger TabPFN and TabICL averages: `python kaggle/build_notebook.py --bundle`. The committed notebook is version 6.
 
 ![On this computer, patient tables feed the model code, which is validated, copied into a notebook and checked for parity. The private notebook runs offline on Kaggle and is scored there. GitHub gets code and reports only.](docs/architecture.svg)
 
@@ -55,7 +56,7 @@ Edit `src/` or `kaggle/build_notebook.py`, not the `.ipynb`. The builder copies 
 
 ```bash
 python kaggle/build_notebook.py
-uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,tabicl==2.2.1,pyarrow" python kaggle/check_notebook.py
+uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,tabicl==2.2.1,catboost,pyarrow" python kaggle/check_notebook.py
 kaggle kernels push -p kaggle   # private run, does not submit
 ```
 

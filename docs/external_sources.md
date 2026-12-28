@@ -9,6 +9,7 @@
 | tabicl (from version 4) | 2.2.1 | BSD 3-Clause, forecast module Apache 2.0 (not used) | https://pypi.org/project/tabicl/2.2.1/ |
 | einops (from version 4) | 0.8.2 | MIT | https://pypi.org/project/einops/ |
 | posthog | 8.20.1 | MIT | https://pypi.org/project/posthog/ |
+| catboost (version 6 only) | the version in the Kaggle image | Apache 2.0 | https://pypi.org/project/catboost/ |
 | distro | 1.9.0 | Apache 2.0 | https://pypi.org/project/distro/ |
 | eval-type-backport | 0.4.0 | MIT | https://pypi.org/project/eval-type-backport/ |
 | nvidia-ml-py | 13.620.70 | BSD | https://pypi.org/project/nvidia-ml-py/ |
@@ -26,4 +27,4 @@ No code was copied. The second submission uses ideas from [Novartis: Frontier Pr
 
 `src/student_check.py` tests a survival-time model with Student-t errors, an idea from a [forum post](https://www.kaggle.com/competitions/novartis-breastcancer/discussion/769858). It is not used in a submission.
 
-`src/target_check.py` tests two more ideas, neither used in a submission: "progressed by day N?" classifiers (goodpjw2008's seven time points, as described in [samfawzi82's notebook](https://www.kaggle.com/code/samfawzi82/registry-to-trial-transferable-cox-blend)) and average progression-free time as a target ([leoprovorov](https://www.kaggle.com/code/leoprovorov/novartis-day-100-risk-set)).
+`src/target_check.py` tests two more ideas, the first used in version 6 only: "progressed by day N?" classifiers (goodpjw2008's seven time points, as described in [samfawzi82's notebook](https://www.kaggle.com/code/samfawzi82/registry-to-trial-transferable-cox-blend)) and average progression-free time as a target ([leoprovorov](https://www.kaggle.com/code/leoprovorov/novartis-day-100-risk-set)).

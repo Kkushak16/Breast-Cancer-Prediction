@@ -13,7 +13,7 @@ import pandas as pd
 from metric import cindex
 from rich_check import OUT, pairwise, scale, splits
 
-DAYS = (180, 250, 350, 450, 600, 800, 1100)
+HORIZONS = (180, 250, 350, 450, 600, 800, 1100)
 YEARS = (99 + 365, 99 + 730, 99 + 1095)  # follow-up starts at day 99
 
 
@@ -42,13 +42,13 @@ def by_day(xtr, time, event, xte):
     grid, med, p = np.unique(time), xtr.median(), 0
     cens = np.cumprod([1 - ((time == d) & (event == 0)).sum() / (time >= d).sum() for d in grid])
     g = lambda q: np.r_[1, cens][np.searchsorted(grid, q)].clip(.2)  # P(still followed just before q)
-    for h in DAYS:
+    for h in HORIZONS:
         y = (event == 1) & (time < h)
         use = y | (time >= h)
         m = CatBoostClassifier(iterations=250, depth=4, learning_rate=.035, l2_leaf_reg=12, random_seed=0, thread_count=4,
                                verbose=False, allow_writing_files=False)
         m.fit(xtr.fillna(med)[use], y[use].astype(int), sample_weight=1 / g(np.minimum(time[use], h)))
-        p = p + m.predict_proba(xte.fillna(med))[:, 1] / len(DAYS)
+        p = p + m.predict_proba(xte.fillna(med))[:, 1] / len(HORIZONS)
     return p
 
 

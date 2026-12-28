@@ -16,8 +16,8 @@ from tabpfn_check import residual
 CKPT = "tabicl-regressor-v2-20260212.ckpt"
 
 
-def tabicl_predict(xtr, time, event, xte, weights):
-    m = TabICLRegressor(model_path=weights, allow_auto_download=False, n_estimators=8, device="cpu", random_state=0)
+def tabicl_predict(xtr, time, event, xte, weights, passes=8):
+    m = TabICLRegressor(model_path=weights, allow_auto_download=False, n_estimators=passes, device="cpu", random_state=0)
     return m.fit(xtr.values, residual(event, time)).predict(xte.values)
 
 

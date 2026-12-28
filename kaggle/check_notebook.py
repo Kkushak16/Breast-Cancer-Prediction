@@ -1,6 +1,6 @@
 """Run the notebook's code locally on a fake 920-patient test set and compare it with src/.
 
-Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,tabicl==2.2.1,pyarrow" python kaggle/check_notebook.py
+Run: uv run --no-project --python 3.12 --with "scikit-survival,tabpfn==2.2.1,tabicl==2.2.1,catboost,pyarrow" python kaggle/check_notebook.py
 """
 import json, os, shutil, sys, tempfile
 from pathlib import Path
@@ -60,6 +60,12 @@ for name, plain, extra in (("cox", prior_cox.predict(cut(v), T, E, cut(w)), prio
     got = g["pred"][name].values
     assert same(plain[trial], got[trial]), f"{name}: trial model"
     assert same(extra[~trial], got[~trial]) and not same(plain[~trial], got[~trial]), f"{name}: registry model"
+if "day" in g["pred"]:  # version 6
+    from target_check import by_day
+    hist = [c for c in bx if c != "WT_CHANGE" and not c.endswith("_MEAN")]
+    assert same(by_day(bx[hist], T, E, bz[hist]), g["pred"]["day"].values), "day-N models"
+    four = g["ranks"][["cox", "pfn", "icl", "pair"]].mean(axis=1)
+    assert np.allclose(g["risk"], .8 * four + .2 * g["ranks"].day), "vote"
 sub = pd.read_csv("submission.csv")
 assert list(sub.columns) == ["USUBJID", "prediction"] and len(sub) == 920
 back = {v: k for k, v in new.items()}
